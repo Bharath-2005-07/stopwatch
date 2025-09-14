@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enhanced Stopwatch</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #e0f7fa;
+      text-align: center;
+      padding: 40px;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    body.dark {
+      background-color: #121212;
+      color: white;
+    }
+
+    h1 {
+      color: crimson;
+    }
+
+    #stopwatch {
+      font-size: 48px;
+      margin: 20px 0;
+      font-weight: bold;
+    }
+
+    .buttons button {
+      padding: 10px 18px;
+      margin: 5px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .buttons button:hover {
+      transform: scale(1.05);
+    }
+
+    .start { background-color: #007bff; color: white; }
+    .pause { background-color: #ff9800; color: white; }
+    .reset { background-color: #f44336; color: white; }
+    .lap   { background-color: #4caf50; color: white; }
+    .theme { background-color: #9c27b0; color: white; }
+
+    #laps {
+      margin-top: 20px;
+      max-width: 320px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left;
+      list-style: none;
+      padding: 0;
+    }
+
+    #laps li {
+      background-color: white;
+      margin-bottom: 6px;
+      padding: 8px;
+      border-radius: 5px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+
+    body.dark #laps li {
+      background-color: #1e1e1e;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <h1>Enhanced Stopwatch</h1>
+  <div id="stopwatch">00:00:00</div>
+  <div class="buttons">
+    <button id="pause" class="start">Start</button>
+    <button id="resetbtn" class="reset">Reset</button>
+    <button id="lapbtn" class="lap">Lap</button>
+    <button id="themebtn" class="theme">Dark Mode</button>
+  </div>
+  <ul id="laps"></ul>
+
+  <script>
+    let timer, isRunning = false, startTime = 0, elapsedTime = 0;
+    const display = document.getElementById("stopwatch");
+    const pausebtn = document.getElementById("pause");
+    const resetbtn = document.getElementById("resetbtn");
+    const lapbtn = document.getElementById("lapbtn");
+    const lapslist = document.getElementById("laps");
+    const themebtn = document.getElementById("themebtn");
+
+    function updateTime() {
+      const now = Date.now();
+      elapsedTime = now - startTime;
+      display.textContent = formatTime(elapsedTime);
+    }
+
+    function formatTime(ms) {
+      let totalSeconds = Math.floor(ms / 1000);
+      let minutes = Math.floor(totalSeconds / 60);
+      let seconds = totalSeconds % 60;
+      let milliseconds = Math.floor((ms % 1000) / 10);
+
+      return (
+        String(minutes).padStart(2, '0') + ":" +
+        String(seconds).padStart(2, '0') + ":" +
+        String(milliseconds).padStart(2, '0')
+      );
+    }
+
+    pausebtn.addEventListener("click", () => {
+      if (!isRunning) {
+        startTime = Date.now() - elapsedTime;
+        timer = setInterval(updateTime, 10);
+        pausebtn.textContent = "Pause";
+        pausebtn.className = "pause";
+        isRunning = true;
+      } else {
+        clearInterval(timer);
+        isRunning = false;
+        pausebtn.textContent = "Start";
+        pausebtn.className = "start";
+      }
+    });
+
+    resetbtn.addEventListener("click", () => {
+      clearInterval(timer);
+      isRunning = false;
+      elapsedTime = 0;
+      display.textContent = "00:00:00";
+      pausebtn.textContent = "Start";
+      pausebtn.className = "start";
+      lapslist.innerHTML = "";
+      localStorage.removeItem("laps"); // clear saved laps
+    });
+
+    lapbtn.addEventListener("click", () => {
+      if (isRunning) {
+        const li = document.createElement("li");
+        li.textContent = formatTime(elapsedTime);
+        lapslist.appendChild(li);
+        saveLaps();
+      }
+    });
+
+    themebtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      themebtn.textContent = document.body.classList.contains("dark")
+        ? "Light Mode" : "Dark Mode";
+    });
+
+    function saveLaps() {
+      const laps = Array.from(lapslist.children).map(li => li.textContent);
+      localStorage.setItem("laps", JSON.stringify(laps));
+    }
+
+    function loadLaps() {
+      const savedLaps = JSON.parse(localStorage.getItem("laps") || "[]");
+      savedLaps.forEach(lap => {
+        const li = document.createElement("li");
+        li.textContent = lap;
+        lapslist.appendChild(li);
+      });
+    }
+
+    // Load saved laps on startup
+    loadLaps();
+  </script>
+</body>
+</html>

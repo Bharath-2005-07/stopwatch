@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stop watch</title>
+    <style>
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: cyan;
+            text-align: center;
+            padding: 50px;
+        }
+        #name{
+            font-weight: bold;
+        }
+        .header1{
+            color: red;
+            text-justify: auto;
+            text-align: center;
+
+        }
+        #stopwatch{
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        .buttons{
+            padding: 10px;
+            font-size: 16px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+
+        }
+        .start{
+            background-color: blue;
+            color: white;
+        }
+        .reset{
+            background-color: blue;
+            color: white;
+        }
+        .lap{
+            background-color: blue;
+            color: white;
+        }
+        #laps{
+            margin-top: 20px;
+            text-align: left;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        #laps li{
+            background-color: white;
+            margin-bottom: 5px;
+            padding: 8px;
+            border-radius: 4px;
+            box-shadow: 0 0 3px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <h1 class="header1">Welcome to tracking of your time</h1>
+    <div id="name">Minutes : Seconds   :    Milliseconds</div>
+    <div id="stopwatch"> 00 : 00 : 00</div>
+    <div class="buttons">
+        <button id="pause" class="start">Start</button>
+        <button id="resetbtn" class="reset">Reset</button>
+        <button id="lapbtn" class="lap">Lap</button>
+    </div>
+    <ul id="laps">Laps</ul>
+    <script>
+        let timer;
+        let isRunning = false;
+        let startTime=0;
+        let elapsedTime=0;
+        const display=document.getElementById("stopwatch");
+        const pausebtn=document.getElementById("pause");
+        const resetbtn=document.getElementById("resetbtn");
+        const lapbtn=document.getElementById("lapbtn");
+        const lapslist=document.getElementById("laps");
+        
+        function updateTime(){
+            const now=Date.now();
+            elapsedTime=now-startTime;
+            display.textContent=formatTime(elapsedTime);
+        }
+
+        function formatTime(ms){
+            let totalSeconds=Math.floor((ms/1000));
+            let minutes=Math.floor(totalSeconds/60);
+            let seconds=totalSeconds % 60 ;
+            let milliseconds=Math.floor((ms % 1000)/10);
+
+            return(
+                String(minutes).padStart(2,'0')+':'+
+                String(seconds).padStart(2,'0')+':'+
+                String(milliseconds).padStart(2,'0')
+
+            );
+        
+        }
+        pausebtn.addEventListener('click',() => {
+            if(!isRunning){
+                startTime=Date.now() - elapsedTime;
+                timer=setInterval(updateTime,10);
+                pausebtn.textContent='Pause';
+                pausebtn.className='pause';
+
+                isRunning=true;
+
+            }
+            else{
+                clearInterval(timer);
+                isRunning=false;
+                pausebtn.textContent='Start';
+                pausebtn.className='start';
+            }
+        });
+        resetbtn.addEventListener('click',() => {
+            clearInterval(timer);
+            isRunning=false;
+            elapsedTime=0;
+            display.textContent='00 : 00 : 00';
+            pausebtn.textContent='Start';
+            pausebtn.className='start';
+            lapslist.innerHTML=' ';
+
+        });
+        lapbtn.addEventListener('click',() => {
+            if(isRunning){
+                const li=document.createElement('li');
+                li.textContent=formatTime(elapsedTime);
+                lapslist.appendChild(li);
+            }
+        });
+
+    </script>
+</body>
+</html>
+  
